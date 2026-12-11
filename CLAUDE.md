@@ -2,16 +2,8 @@
 
 Next.js marketing site (home page + `/productos/<linea>` product line pages) for a Costa Rican industrial distributor (Guácimo, Limón). Built and live on Vercel — careful edits, not redesigns.
 
-## Stack
-- Next.js 16 (App Router, Turbopack) + React 19 + TypeScript strict
-- Tailwind CSS v4 via PostCSS (tokens in `app/globals.css` `@theme inline`, no CDN)
-- GSAP 3 (ScrollTrigger) + Framer Motion 12 + Lenis smooth scroll
-- Fonts: Sora (display) + DM Sans (body) via `next/font/google`
-
 ## Commands
 Package manager: **pnpm** (pinned via `packageManager` field in `package.json`, run through Corepack — no global install needed).
-- `pnpm install` — install/sync dependencies from `pnpm-lock.yaml`
-- `pnpm dev` — local at http://localhost:3000
 - `pnpm build` — production build (**must pass 13/13 pages** before claiming done)
 - `pnpm lint` — ESLint (must be 0 errors, 0 warnings)
 - `pnpm build:products` — regenerates `lib/products.generated.json` from `content/products/*.json`. Runs automatically from `next.config.ts` on every dev/build, so manual runs are rarely needed
@@ -21,22 +13,12 @@ Package manager: **pnpm** (pinned via `packageManager` field in `package.json`, 
 Postinstall scripts are gated for security. Only packages listed under `allowBuilds:` in `pnpm-workspace.yaml` (currently `sharp`, `unrs-resolver`) are allowed to run lifecycle scripts. If a new dependency needs one, vet it first, then run `pnpm approve-builds <pkg>`.
 
 ## File Layout
-- `app/` — routes, metadata (`layout.tsx`, which also mounts Vercel `<Analytics />`), error boundaries, `sitemap.ts`, `robots.ts`, `opengraph-image.tsx`
-- `app/productos/[linea]/` — SSG product line pages, one per `content/lineas/<slug>.json`
 - `app/api/{auth,callback}/` — GitHub OAuth for the Decap CMS login (`GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`)
 - `proxy.ts` — returns 404 for `/admin` unless the visitor has the signed cookie, which the secret link `/admin?key=…` sets. Only active when `CMS_ADMIN_KEY` is set (Vercel); locally `/admin` stays open. Local CMS editing: run `npx decap-server` alongside `pnpm dev`
-- `app/globals.css` — design tokens, custom utilities (`.focus-ring-accent`, `.btn-shine`), keyframes
-- `components/{layout,sections,ui}/` — follow existing file patterns
 - `lib/constants.ts` — single source of truth for products, categories, brands, NAP/contact; loads the CMS content below
 - `content/` — Decap CMS-edited JSON: `settings.json` (contact, opening hours), `faq.json` (home FAQ), `lineas/<slug>.json` (product line pages), `products/` (compiled into `lib/products.generated.json`, which is generated, so never edit it by hand). Fields are declared in `public/admin/config.yml`; keep both in sync. FAQ/page text may use `{telefono}` `{correo}` `{direccion}` `{horario}`
-- `lib/animations.ts` — `prefersReducedMotion()` + side-effect registers GSAP ScrollTrigger
-- `public/images/` — logo + section/category images
-- `public/product_images/` — catalog images by brand (index at `products_manifest.json`)
 
 ## Design System — use the tokens, never invent hex codes
-- `bg-primary` `#3d7a3d` (green) · `bg-accent` `#e8a817` (gold) · `bg-deep-green` `#0f1f0f`
-- `text-offwhite` `#fafaf8` · `text-charcoal` / `-light` / `-deep`
-- Shadows: `var(--shadow-card)`, `var(--shadow-cta)`, `var(--shadow-cta-hover)`
 - Focus states: **always** use the `focus-ring-accent` class — never re-paste the 5-class snippet inline
 
 ## Code Patterns (codified from past cleanup — don't regress)
@@ -73,21 +55,3 @@ Postinstall scripts are gated for security. Only packages listed under `allowBui
 - `agent-browser open http://localhost:3000` then `agent-browser screenshot "temporary screenshots/<label>.png"` (folder is gitignored; use a new label each time, never overwrite)
 - Read the PNG with the Read tool to compare against reference
 - Critique specifically: "heading 32px vs reference 24px", "card gap 16px should be 24px"
-
-## Product Images
-`public/product_images/` organized by brand:
-- `ionics/` — cleaning/disinfection · `limpieza/` — cleaning supplies
-- `portwest/` — PPE/workwear · `salud_ocupacional/` — occupational health
-
-Index at `public/products_manifest.json` (filename, path, source PDF page, width, height, size_kb, format).
-Reference path in code: `/product_images/ionics/ionics_p03_img04.webp`
-
-## Browser Automation
-
-Use `agent-browser` for web automation. Run `agent-browser --help` for all commands.
-
-Core workflow:
-1. `agent-browser open <url>` - Navigate to page
-2. `agent-browser snapshot -i` - Get interactive elements with refs (@e1, @e2)
-3. `agent-browser click @e1` / `fill @e2 "text"` - Interact using refs
-4. Re-snapshot after page changes
