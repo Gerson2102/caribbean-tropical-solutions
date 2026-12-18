@@ -165,10 +165,10 @@ collections:
                 summary: "{{fields.tipo}} {{fields.revision}}"
                 hint: "Hoja de seguridad (SDS), ficha técnica del fabricante o certificados. Se muestran con un botón de descarga."
                 fields:
+                  # No default: a default makes Decap pre-create an empty document row that blocks saving.
                   - name: tipo
                     label: Tipo
                     widget: select
-                    default: sds
                     options:
                       - { label: "Hoja de datos de seguridad (SDS)", value: sds }
                       - { label: "Ficha técnica del fabricante", value: tds }
