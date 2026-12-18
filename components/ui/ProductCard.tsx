@@ -7,6 +7,15 @@ import { fichaHref, type Product } from "@/lib/constants";
 import { toggleItem, useIsInQuote } from "@/lib/quote-store";
 import { ArrowRightIcon, CheckIcon, PlusIcon } from "@/components/ui/Icons";
 
+function PhotoLink({ href, children }: { href?: string; children: React.ReactNode }) {
+  if (!href) return <div className="absolute inset-0">{children}</div>;
+  return (
+    <Link href={href} tabIndex={-1} aria-hidden="true" className="absolute inset-0">
+      {children}
+    </Link>
+  );
+}
+
 export default function ProductCard({ product }: { product: Product }) {
   const inQuote = useIsInQuote(product.id);
 
@@ -19,13 +28,6 @@ export default function ProductCard({ product }: { product: Product }) {
       : [product.image];
   const hasGallery = images.length > 1;
   const [activeIndex, setActiveIndex] = useState(0);
-
-  const handleImageClick = useCallback((e: React.MouseEvent) => {
-    if (!hasGallery) return;
-    e.preventDefault();
-    e.stopPropagation();
-    setActiveIndex((prev) => (prev + 1) % images.length);
-  }, [hasGallery, images.length]);
 
   const handlePrev = useCallback((e: React.MouseEvent) => {
     e.preventDefault();
@@ -53,12 +55,9 @@ export default function ProductCard({ product }: { product: Product }) {
           product.featured ? "ring-2 ring-accent/50" : ""
         }`}
       >
-        <div
-          className="absolute inset-0"
-          onClick={handleImageClick}
-          role={hasGallery ? "button" : undefined}
-          aria-label={hasGallery ? "Ver siguiente imagen" : undefined}
-        >
+        {/* The photo opens the ficha técnica (when it has one); the arrows and dots browse the gallery.
+            Out of the tab order: the name and "Ficha técnica" links already reach the same page. */}
+        <PhotoLink href={product.fichaSlug ? fichaHref(product) : undefined}>
           {images.map((src, i) => (
             <Image
               key={src}
@@ -72,7 +71,7 @@ export default function ProductCard({ product }: { product: Product }) {
               sizes="(min-width: 1024px) 270px, (min-width: 640px) 36vw, 62vw"
             />
           ))}
-        </div>
+        </PhotoLink>
 
         {/* Gallery: Image counter badge */}
         {hasGallery && (
@@ -90,7 +89,7 @@ export default function ProductCard({ product }: { product: Product }) {
             <button
               key={label}
               type="button"
-              className={`absolute ${pos} top-1/2 z-10 -translate-y-1/2 rounded-full bg-charcoal-deep/25 p-1.5 text-white opacity-0 transition-[opacity,background-color] duration-500 ease-hover hover:bg-charcoal-deep/45 group-hover:opacity-100 focus-visible:opacity-100 focus-ring-accent`}
+              className={`absolute ${pos} top-1/2 z-10 -translate-y-1/2 rounded-full bg-charcoal-deep/25 p-1.5 text-white opacity-0 transition-[opacity,background-color] duration-500 ease-hover after:absolute after:-inset-2 hover:bg-charcoal-deep/45 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100 focus-ring-accent`}
               onClick={onClick}
               aria-label={label}
             >
