@@ -313,6 +313,97 @@ html {
 }
 
 /* ========================================
+   Fichas técnicas: scroll-driven reveals
+   Everything is visible by default. The hidden start states exist only where
+   scroll-driven animations are supported and motion is welcome, so nothing is
+   ever stuck invisible. No scroll-jacking: animations follow the scroll.
+   ======================================== */
+
+.spec-marker {
+  transform: translateX(var(--x));
+}
+
+.spec-progress {
+  display: none;
+}
+
+/* Glossary popover: centered card (the UA default), dimmed backdrop. */
+.spec-popover::backdrop {
+  background: rgb(15 31 15 / 0.35);
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .spec-reveal,
+    .spec-pop {
+      animation: spec-rise var(--ease-out-expo) both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
+
+    .spec-highlight {
+      animation: spec-rise var(--ease-out-expo) both;
+      animation-timeline: view();
+      animation-range: entry calc(var(--i) * 8%) entry calc(40% + var(--i) * 8%);
+    }
+
+    /* Line drawings stroke in, then their values fade up. */
+    .spec-draw {
+      view-timeline: --spec-draw;
+    }
+    .spec-draw [pathLength] {
+      stroke-dasharray: 1;
+      animation: spec-draw linear both;
+      animation-timeline: --spec-draw;
+      animation-range: entry 10% cover 35%;
+    }
+    .spec-draw text {
+      animation: spec-fade linear both;
+      animation-timeline: --spec-draw;
+      animation-range: cover 25% cover 40%;
+    }
+    .spec-marker {
+      animation: spec-marker var(--ease-out-expo) both;
+      animation-timeline: --spec-draw;
+      animation-range: entry 20% cover 45%;
+    }
+    .spec-grow {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: spec-grow var(--ease-out-expo) both;
+      animation-timeline: --spec-draw;
+      animation-range: entry 20% cover 45%;
+    }
+
+    /* The bar's line fills while reading through the specs block. */
+    .spec-specs {
+      view-timeline: --spec-specs;
+    }
+    .spec-progress {
+      display: block;
+      transform-origin: left;
+      animation: spec-progress linear both;
+      animation-timeline: --spec-specs;
+      animation-range: contain 0% contain 100%;
+    }
+
+    .spec-hero-img {
+      animation: spec-shrink linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+  }
+}
+
+@keyframes spec-rise { from { opacity: 0; transform: translateY(16px); } }
+@keyframes spec-fade { from { opacity: 0; } }
+@keyframes spec-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes spec-marker { from { transform: translateX(0); } }
+@keyframes spec-grow { from { transform: scaleX(0); } }
+@keyframes spec-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes spec-shrink { to { transform: scale(0.92); opacity: 0.75; } }
+
+/* ========================================
    Reduced Motion
    ======================================== */
 

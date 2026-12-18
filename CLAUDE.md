@@ -6,6 +6,7 @@ Next.js marketing site (home page + `/productos/<linea>` product line pages) for
 Package manager: **pnpm** (pinned via `packageManager` field in `package.json`, run through Corepack — no global install needed).
 - `pnpm build` — production build (**must pass 13/13 pages** before claiming done)
 - `pnpm lint` — ESLint (must be 0 errors, 0 warnings)
+- `pnpm test` — Node's built-in runner over `scripts/*.test.mts` (ficha formatting, publish gate, slugs)
 - `pnpm build:products` — regenerates `lib/products.generated.json` from `content/products/*.json`. Runs automatically from `next.config.ts` on every dev/build, so manual runs are rarely needed
 - `pnpm optimize:images` — converts CMS uploads in `public/images/uploads/` to WebP and rewrites their references. The `optimize-images.yml` GitHub Action runs it on every push to `main` that touches uploads
 - `node scripts/generate-key.mjs` — prints a random secret for `CMS_ADMIN_KEY`
@@ -17,6 +18,7 @@ Postinstall scripts are gated for security. Only packages listed under `allowBui
 - `proxy.ts` — returns 404 for `/admin` unless the visitor has the signed cookie, which the secret link `/admin?key=…` sets. Only active when `CMS_ADMIN_KEY` is set (Vercel); locally `/admin` stays open. Local CMS editing: run `npx decap-server` alongside `pnpm dev`
 - `lib/constants.ts` — single source of truth for products, categories, brands, NAP/contact; loads the CMS content below
 - `content/` — Decap CMS-edited JSON: `settings.json` (contact, opening hours), `faq.json` (home FAQ), `lineas/<slug>.json` (product line pages), `products/` (compiled into `lib/products.generated.json`, which is generated, so never edit it by hand). Fields are declared in `public/admin/config.yml`; keep both in sync. FAQ/page text may use `{telefono}` `{correo}` `{direccion}` `{horario}`
+- Fichas técnicas (`/productos/<linea>/<producto>`): templates live in `lib/fichas.ts`; their group ids and field keys must match the `ficha` types in `config.yml`. `build-products.mjs` moves each product's `description`/`ficha` into `lib/fichas.generated.json` (server-only), so spec data stays out of the catalog JSON that client components bundle, and sets `fichaSlug` once a product has a description and ≥ 3 specs. PDFs upload to `public/fichas/`. `content/glosario.json` feeds the "?" popovers, matched by label
 
 ## Design System — use the tokens, never invent hex codes
 - Focus states: **always** use the `focus-ring-accent` class — never re-paste the 5-class snippet inline

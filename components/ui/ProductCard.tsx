@@ -2,9 +2,10 @@
 
 import { useCallback, useState } from "react";
 import Image from "next/image";
-import { type Product } from "@/lib/constants";
+import Link from "next/link";
+import { fichaHref, type Product } from "@/lib/constants";
 import { toggleItem, useIsInQuote } from "@/lib/quote-store";
-import { CheckIcon, PlusIcon } from "@/components/ui/Icons";
+import { ArrowRightIcon, CheckIcon, PlusIcon } from "@/components/ui/Icons";
 
 export default function ProductCard({ product }: { product: Product }) {
   const inQuote = useIsInQuote(product.id);
@@ -141,9 +142,25 @@ export default function ProductCard({ product }: { product: Product }) {
       </div>
 
       <h4 className="mt-4 line-clamp-2 font-display text-[15px] font-semibold leading-snug tracking-[-0.01em] text-offwhite">
-        {product.name}
+        {product.fichaSlug ? (
+          <Link href={fichaHref(product)} className="rounded transition-colors duration-200 hover:text-accent active:opacity-80 focus-ring-accent">
+            {product.name}
+          </Link>
+        ) : (
+          product.name
+        )}
       </h4>
       <p className="mt-1 text-[13px] text-offwhite/55">{product.brand}</p>
+      {/* Only products whose ficha técnica is live get a link (scripts/build-products.mjs). */}
+      {product.fichaSlug && (
+        <Link
+          href={fichaHref(product)}
+          className="group/ficha mt-1 inline-flex h-11 items-center gap-1.5 rounded text-[13px] font-semibold text-accent transition-colors duration-200 hover:text-accent-light active:opacity-80 focus-ring-accent"
+        >
+          Ficha técnica
+          <ArrowRightIcon aria-hidden="true" className="h-3.5 w-3.5 transition-transform duration-300 ease-out-expo group-hover/ficha:translate-x-0.5" />
+        </Link>
+      )}
     </article>
   );
 }

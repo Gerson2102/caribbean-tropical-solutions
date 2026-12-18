@@ -152,9 +152,12 @@ export interface Product {
   price?: string;
   featured?: boolean;
   order?: number;
+  fichaSlug?: string; // set by scripts/build-products.mjs once the product's ficha técnica can go live
 }
 
 export const PRODUCTS: Product[] = productsData as Product[];
+
+export const fichaHref = (p: Product) => `/productos/${p.category}/${p.fichaSlug}`;
 
 // === SUBCATEGORY HELPERS ===
 export function groupProductsBySubcategory(

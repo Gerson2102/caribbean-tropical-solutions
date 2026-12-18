@@ -1,0 +1,88 @@
+{
+  "items": [
+    {
+      "termino": "pH",
+      "definicion": "Indica qué tan ácido o alcalino es el producto, en una escala de 0 a 14. El 7 es neutro, menos de 7 es ácido y más de 7 es alcalino. Los productos neutros son más suaves con pisos y superficies delicadas."
+    },
+    {
+      "termino": "Dilución",
+      "definicion": "Cuánta agua se mezcla con el producto antes de usarlo. 1:64 significa 1 parte de producto por 64 partes de agua."
+    },
+    {
+      "termino": "Tiempo de contacto",
+      "definicion": "Los minutos que la superficie debe quedar mojada con el producto para que desinfecte. Si se seca o se limpia antes, no elimina todos los gérmenes."
+    },
+    {
+      "termino": "Ingrediente activo",
+      "definicion": "La sustancia que hace el trabajo principal del producto, por ejemplo el amonio cuaternario en un desinfectante."
+    },
+    {
+      "termino": "Biodegradable",
+      "definicion": "El producto se descompone de forma natural en el ambiente con el tiempo."
+    },
+    {
+      "termino": "EPP recomendado",
+      "definicion": "El equipo de protección personal que conviene usar al manipular el producto, como guantes, lentes o mascarilla."
+    },
+    {
+      "termino": "Registro sanitario",
+      "definicion": "El número con que el producto está inscrito ante el Ministerio de Salud de Costa Rica."
+    },
+    {
+      "termino": "Norma",
+      "definicion": "El estándar técnico que el producto cumple, comprobado en laboratorio. Por ejemplo, ASTM F2413 (Estados Unidos) o EN ISO 20345 (Europa) para calzado de seguridad."
+    },
+    {
+      "termino": "Clasificación",
+      "definicion": "El código de la norma que resume las protecciones del calzado. En la norma europea, S1 incluye puntera y suela antiestática, y S3 suma resistencia al agua y plantilla contra perforaciones. SRC indica que la suela pasó las pruebas contra resbalones en piso cerámico con agua jabonosa y en acero con glicerina."
+    },
+    {
+      "termino": "Puntera",
+      "definicion": "El refuerzo en la punta del zapato que protege los dedos de golpes y aplastamiento. La de acero es la más resistente. La de composite (material no metálico) es más liviana y no conduce el frío, el calor ni la electricidad."
+    },
+    {
+      "termino": "Plantilla antiperforación",
+      "definicion": "Una capa dentro de la suela que impide que clavos u objetos punzantes atraviesen el zapato y lleguen al pie."
+    },
+    {
+      "termino": "Dieléctrico",
+      "definicion": "Calzado aislante que reduce el riesgo de descarga eléctrica al pisar un circuito con corriente. En la norma ASTM F2413 se marca como EH."
+    },
+    {
+      "termino": "Antideslizante",
+      "definicion": "La suela está diseñada y probada para reducir resbalones en pisos mojados o con grasa."
+    },
+    {
+      "termino": "Resistente a hidrocarburos",
+      "definicion": "La suela no se daña ni se ablanda al contacto con aceite, gasolina o diésel."
+    },
+    {
+      "termino": "Horma",
+      "definicion": "La forma y el ancho interno del calzado. Una horma ancha da más espacio a los dedos."
+    },
+    {
+      "termino": "Nivel o clasificación",
+      "definicion": "El grado de protección según la norma. Por ejemplo, en guantes con la norma EN 388 los números indican la resistencia a la abrasión, el corte, el desgarro y la perforación: un número más alto protege más."
+    },
+    {
+      "termino": "Rango de temperatura",
+      "definicion": "Las temperaturas mínima y máxima en las que el producto funciona bien."
+    },
+    {
+      "termino": "Tipo de película",
+      "definicion": "La capa que deja el producto al secar. Una película seca no atrae polvo ni suciedad; una húmeda o aceitosa lubrica y protege contra la humedad."
+    },
+    {
+      "termino": "Certificación",
+      "definicion": "El registro que confirma que el producto cumple un estándar. Por ejemplo, NSF H1 indica un lubricante que puede tener contacto incidental con alimentos, y NSF H2 uno para plantas de alimentos donde no hay contacto con ellos."
+    },
+    {
+      "termino": "Inflamable",
+      "definicion": "Puede encenderse con una chispa o una llama. Usalo lejos de fuentes de calor y no fumés cerca."
+    },
+    {
+      "termino": "Hoja de datos de seguridad (SDS)",
+      "definicion": "El documento del fabricante con los riesgos del producto, cómo almacenarlo y qué hacer en caso de accidente. Salud ocupacional suele pedirlo antes de aprobar una compra."
+    }
+  ]
+}

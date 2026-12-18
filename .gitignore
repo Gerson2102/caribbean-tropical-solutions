@@ -46,6 +46,7 @@ take-screenshots*.mjs
 
 # generated on every dev/build from content/products (scripts/build-products.mjs)
 /lib/products.generated.json
+/lib/fichas.generated.json
 
 # local-only files
 /docs/

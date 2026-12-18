@@ -80,6 +80,306 @@ collections:
       - { name: price, label: Precio, widget: string, required: false }
       - { name: featured, label: Producto destacado, widget: boolean, default: false, required: false }
       - { name: order, label: Orden, widget: hidden, default: 9999 }
+      # Ficha técnica: one type per template in lib/fichas.ts; group and field names must match it.
+      - name: description
+        label: "Descripción breve (ficha técnica)"
+        widget: string
+        required: false
+        hint: "Una oración que diga para qué sirve el producto. Ej.: «Desinfectante con amonio cuaternario para pisos, baños y superficies.» Sin esta oración la ficha técnica no se publica."
+      - name: ficha
+        label: "Ficha técnica"
+        label_singular: "ficha técnica"
+        widget: list
+        required: false
+        collapsed: false
+        min: 0
+        max: 1
+        hint: "Tocá «Añadir ficha técnica» y elegí el tipo de producto (solo una ficha por producto). Copiá los datos de la ficha del fabricante: lo que dejés vacío no se muestra, nunca inventés un dato. La página se publica sola cuando el producto tiene la descripción breve y al menos 3 datos llenos."
+        types:
+          - name: limpieza
+            label: "Limpieza y desinfección (químicos)"
+            widget: object
+            fields:
+              - name: presentacion
+                label: Presentación
+                widget: object
+                required: false
+                fields:
+                  - &presentaciones
+                    name: presentaciones
+                    label: "Presentaciones disponibles"
+                    label_singular: "presentación"
+                    widget: list
+                    required: false
+                    summary: "{{fields.nombre}} {{fields.cantidad}} {{fields.unidad}}"
+                    hint: "Una por envase, en el orden en que querés mostrarlas. La primera aparece en los datos destacados."
+                    fields:
+                      - { name: nombre, label: Nombre, widget: string, hint: "Ej.: Galón, Pichinga, Estañón, Aerosol, Litro con atomizador" }
+                      - { name: cantidad, label: Cantidad, widget: number, value_type: float, min: 0, required: false, hint: "Solo el número, sin la unidad. Ej.: 3.785" }
+                      - { name: unidad, label: Unidad, widget: select, required: false, options: [ml, L, g, kg, unidades] }
+                  - { name: unidadesCaja, label: "Unidades por caja", widget: number, value_type: int, min: 1, required: false }
+              - name: uso
+                label: "Uso y aplicación"
+                widget: object
+                required: false
+                fields:
+                  - { name: superficies, label: "Superficies recomendadas", widget: list, required: false, hint: "Separá con comas. Ej.: pisos, baños, cocinas" }
+                  - { name: dilucion, label: "Dilución: partes de agua por 1 de producto", widget: number, value_type: float, min: 1, required: false, hint: "Ej.: escribí 64 para 1:64. Si el producto se usa sin diluir, dejalo vacío." }
+                  - { name: tiempoContacto, label: "Tiempo de contacto (minutos)", widget: number, value_type: float, min: 0, required: false }
+                  - { name: metodo, label: "Método de aplicación", widget: list, required: false, hint: "Separá con comas. Ej.: rociar, trapear, inmersión" }
+                  - { name: rendimiento, label: Rendimiento, widget: string, required: false }
+              - name: propiedades
+                label: Propiedades
+                widget: object
+                required: false
+                fields:
+                  - { name: ph, label: "pH (0 a 14)", widget: number, value_type: float, min: 0, max: 14, step: 0.1, required: false }
+                  - { name: tipo, label: Tipo, widget: select, required: false, options: ["Concentrado", "Listo para usar"] }
+                  - { name: ingrediente, label: "Ingrediente activo", widget: string, required: false }
+                  - { name: aroma, label: Aroma, widget: string, required: false }
+                  - { name: color, label: Color, widget: string, required: false }
+                  - { name: biodegradable, label: Biodegradable, widget: select, required: false, options: &sino [{ label: "Sí", value: si }, { label: "No", value: "no" }] }
+              - name: seguridad
+                label: Seguridad
+                widget: object
+                required: false
+                fields:
+                  - { name: epp, label: "EPP recomendado", widget: list, required: false, hint: "Separá con comas. Ej.: guantes, lentes de seguridad" }
+                  - { name: precauciones, label: Precauciones, widget: text, required: false }
+                  - { name: almacenamiento, label: Almacenamiento, widget: text, required: false }
+                  - { name: primerosAuxilios, label: "Primeros auxilios", widget: text, required: false, hint: "Corto. El detalle va en la hoja de seguridad (SDS)." }
+              - name: registro
+                label: "Registro y origen"
+                widget: object
+                required: false
+                fields:
+                  - { name: registroSanitario, label: "Registro sanitario", widget: string, required: false }
+                  - { name: fabricante, label: Fabricante, widget: string, required: false }
+                  - { name: pais, label: "País de origen", widget: string, required: false }
+              - &documentos
+                name: documentos
+                label: "Documentos (PDF)"
+                label_singular: documento
+                widget: list
+                required: false
+                summary: "{{fields.tipo}} {{fields.revision}}"
+                hint: "Hoja de seguridad (SDS), ficha técnica del fabricante o certificados. Se muestran con un botón de descarga."
+                fields:
+                  - name: tipo
+                    label: Tipo
+                    widget: select
+                    default: sds
+                    options:
+                      - { label: "Hoja de datos de seguridad (SDS)", value: sds }
+                      - { label: "Ficha técnica del fabricante", value: tds }
+                      - { label: "Certificado", value: cert }
+                      - { label: "Declaración de conformidad", value: conformidad }
+                      - { label: "Otro documento", value: otro }
+                  # Own folder so PDFs stay apart from the images (and the WebP optimizer).
+                  - { name: archivo, label: Archivo, widget: file, choose_url: false, media_folder: /public/fichas, public_folder: /fichas }
+                  - { name: nombre, label: "Nombre (solo para «Otro documento»)", widget: string, required: false }
+                  - { name: revision, label: "Revisión o año", widget: string, required: false, hint: "Solo el año o número. Ej.: 2024" }
+              - &fuente
+                name: fuente
+                label: "Fuente de los datos"
+                widget: string
+                required: false
+                hint: "Aparece como nota al pie. Ej.: ficha técnica del fabricante, rev. 2024"
+          - name: calzado
+            label: "Calzado de seguridad"
+            widget: object
+            fields:
+              - name: proteccion
+                label: Protección
+                widget: object
+                required: false
+                fields:
+                  - &norma { name: norma, label: Norma, widget: list, required: false, hint: "Separá con comas. Ej.: ASTM F2413, EN ISO 20345" }
+                  - { name: clasificacion, label: "Clasificación", widget: string, required: false, hint: "Ej.: S3 SRC" }
+                  - { name: puntera, label: Puntera, widget: select, required: false, options: ["Acero", "Composite", "Aluminio", "Sin puntera"] }
+                  - { name: antiperforacion, label: "Plantilla antiperforación", widget: select, required: false, options: *sino }
+                  - { name: dielectrico, label: "Dieléctrico", widget: select, required: false, options: *sino }
+                  - { name: antideslizante, label: Antideslizante, widget: select, required: false, options: *sino }
+                  - { name: hidrocarburos, label: "Resistente a hidrocarburos", widget: select, required: false, options: *sino }
+              - name: materiales
+                label: Materiales
+                widget: object
+                required: false
+                fields:
+                  - { name: corte, label: Corte, widget: string, required: false, hint: "Material de la parte de arriba. Ej.: cuero" }
+                  - { name: forro, label: Forro, widget: string, required: false }
+                  - { name: plantilla, label: Plantilla, widget: string, required: false }
+                  - { name: suela, label: Suela, widget: string, required: false }
+              - name: tallas
+                label: "Tallas y ajuste"
+                widget: object
+                required: false
+                fields:
+                  - name: rango
+                    label: "Rango de tallas"
+                    widget: object
+                    required: false
+                    fields:
+                      - { name: min, label: "Talla menor", widget: number, value_type: float, step: 0.5, required: false }
+                      - { name: max, label: "Talla mayor", widget: number, value_type: float, step: 0.5, required: false }
+                      - { name: sistema, label: Sistema, widget: select, required: false, options: [EU, US, UK] }
+                  - { name: horma, label: Horma, widget: string, required: false }
+              - name: uso
+                label: "Uso recomendado"
+                widget: object
+                required: false
+                fields:
+                  - &ambientes { name: ambientes, label: Ambientes, widget: list, required: false, hint: "Separá con comas. Ej.: construcción, agrícola, industria" }
+              - name: peso
+                label: Peso
+                widget: object
+                required: false
+                fields:
+                  - { name: peso, label: "Peso por par (gramos)", widget: number, value_type: float, min: 0, required: false }
+                  - { name: tallaReferencia, label: "Talla de referencia", widget: string, required: false }
+              - *documentos
+              - *fuente
+          - name: epp
+            label: "Otro EPP (guantes, lentes, ropa, detectores)"
+            widget: object
+            fields:
+              - name: proteccion
+                label: Protección
+                widget: object
+                required: false
+                fields:
+                  - *norma
+                  - { name: nivel, label: "Nivel o clasificación", widget: string, required: false, hint: "Ej.: 4X42C" }
+                  - { name: riesgos, label: "Riesgos que cubre", widget: list, required: false, hint: "Separá con comas" }
+              - name: materiales
+                label: Materiales
+                widget: object
+                required: false
+                fields:
+                  - { name: material, label: Material, widget: string, required: false }
+                  - { name: recubrimiento, label: Recubrimiento, widget: string, required: false }
+                  - { name: color, label: Color, widget: string, required: false }
+              - name: tallas
+                label: Tallas
+                widget: object
+                required: false
+                fields:
+                  - { name: tallas, label: "Tallas disponibles", widget: list, required: false, hint: "Separá con comas. Ej.: S, M, L, XL" }
+              - name: uso
+                label: "Uso recomendado"
+                widget: object
+                required: false
+                fields:
+                  - { name: tareas, label: Tareas, widget: list, required: false, hint: "Separá con comas" }
+                  - *ambientes
+              - *documentos
+              - *fuente
+          - name: mantenimiento
+            label: "Mantenimiento (aerosoles, lubricantes, limpiadores)"
+            widget: object
+            fields:
+              - name: presentacion
+                label: Presentación
+                widget: object
+                required: false
+                fields:
+                  - *presentaciones
+                  - { name: formato, label: Formato, widget: select, multiple: true, required: false, options: ["Aerosol", "Líquido", "Grasa"] }
+              - name: desempeno
+                label: Desempeño
+                widget: object
+                required: false
+                fields:
+                  - name: temperatura
+                    label: "Rango de temperatura (°C)"
+                    widget: object
+                    required: false
+                    fields:
+                      - { name: min, label: "Mínima (°C)", widget: number, value_type: float, required: false }
+                      - { name: max, label: "Máxima (°C)", widget: number, value_type: float, required: false }
+                  - { name: base, label: Base, widget: string, required: false, hint: "Ej.: silicona, litio, PTFE" }
+                  - { name: pelicula, label: "Tipo de película", widget: string, required: false, hint: "Ej.: seca, húmeda, sin manchas" }
+                  - { name: secado, label: "Tiempo de secado (minutos)", widget: number, value_type: float, min: 0, required: false }
+                  - { name: certificacion, label: "Certificación", widget: string, required: false, hint: "Ej.: NSF H1" }
+              - name: uso
+                label: "Uso y aplicación"
+                widget: object
+                required: false
+                fields:
+                  - { name: superficies, label: "Superficies y materiales", widget: list, required: false, hint: "Separá con comas. Ej.: metal, plástico, caucho" }
+                  - { name: aplicaciones, label: "Aplicaciones típicas", widget: list, required: false, hint: "Separá con comas" }
+                  - { name: modo, label: "Modo de uso", widget: text, required: false }
+              - name: seguridad
+                label: Seguridad
+                widget: object
+                required: false
+                fields:
+                  - { name: inflamable, label: Inflamable, widget: select, required: false, options: *sino }
+                  - { name: ventilacion, label: "Ventilación", widget: string, required: false }
+                  - { name: almacenamiento, label: Almacenamiento, widget: text, required: false }
+              - *documentos
+              - *fuente
+          - name: herramientas
+            label: "Herramientas"
+            widget: object
+            fields:
+              - name: presentacion
+                label: Presentación
+                widget: object
+                required: false
+                fields:
+                  - *presentaciones
+              - name: especificaciones
+                label: Especificaciones
+                widget: object
+                required: false
+                fields:
+                  - { name: potencia, label: "Potencia (W)", widget: number, value_type: float, min: 0, required: false }
+                  - { name: voltaje, label: "Voltaje (V)", widget: number, value_type: float, min: 0, required: false }
+                  - { name: velocidad, label: "Velocidad (rpm)", widget: number, value_type: float, min: 0, required: false }
+                  - { name: capacidad, label: Capacidad, widget: string, required: false }
+              - name: dimensiones
+                label: "Dimensiones y peso"
+                widget: object
+                required: false
+                fields:
+                  - { name: dimensiones, label: Dimensiones, widget: string, required: false, hint: "Con la unidad. Ej.: 30 × 8 × 25 cm" }
+                  - { name: peso, label: "Peso (kg)", widget: number, value_type: float, min: 0, required: false }
+              - name: incluye
+                label: Incluye
+                widget: object
+                required: false
+                fields:
+                  - { name: incluye, label: Incluye, widget: list, required: false, hint: "Separá con comas. Ej.: 2 baterías, cargador, maletín" }
+              - name: garantia
+                label: "Garantía"
+                widget: object
+                required: false
+                fields:
+                  - { name: garantia, label: "Garantía", widget: string, required: false, hint: "Ej.: 3 años con el fabricante" }
+              - *documentos
+              - *fuente
+          - name: oficina
+            label: "Oficina y artículos generales"
+            widget: object
+            fields:
+              - name: presentacion
+                label: Presentación
+                widget: object
+                required: false
+                fields:
+                  - *presentaciones
+              - name: caracteristicas
+                label: "Características"
+                widget: object
+                required: false
+                fields:
+                  - { name: dimensiones, label: Dimensiones, widget: string, required: false, hint: "Con la unidad. Ej.: 21,6 × 27,9 cm" }
+                  - { name: material, label: Material, widget: string, required: false }
+                  - { name: color, label: Color, widget: string, required: false }
+                  - { name: compatibilidad, label: Compatibilidad, widget: string, required: false }
+              - *documentos
+              - *fuente
 
   - name: settings
     label: Configuración del sitio
@@ -152,3 +452,20 @@ collections:
         label: EPP y Salud Ocupacional
         file: content/lineas/salud-ocupacional.json
         fields: *line_fields
+
+  - name: glosario
+    label: Glosario de fichas técnicas
+    description: "Explicaciones cortas que aparecen al tocar el «?» junto a un dato de la ficha técnica. Escribí el término igual que el nombre del dato en la página (mayúsculas y tildes no importan)."
+    files:
+      - name: glosario
+        label: Glosario
+        file: content/glosario.json
+        fields:
+          - name: items
+            label: Términos
+            label_singular: término
+            widget: list
+            summary: "{{fields.termino}}"
+            fields:
+              - { name: termino, label: Término, widget: string, hint: "Igual que el nombre del dato en la ficha. Ej.: Dilución, Puntera, pH" }
+              - { name: definicion, label: Explicación, widget: text, hint: "Una o dos oraciones, en lenguaje sencillo, para alguien sin formación técnica." }
