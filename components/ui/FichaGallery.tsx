@@ -115,6 +115,7 @@ export default function FichaGallery({ images, alt, name }: { images: string[]; 
       <div
         ref={trackRef}
         tabIndex={0}
+        role="group"
         aria-label="Fotos"
         className="carousel-scroll flex h-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-[1.25rem] motion-safe:scroll-smooth focus-ring-accent"
       >
