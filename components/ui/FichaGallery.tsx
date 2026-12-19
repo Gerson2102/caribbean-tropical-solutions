@@ -4,15 +4,17 @@
 // keyboard-scrollable), with arrows, one dot per photo and a polite "Foto 2 de 3"
 // announcement once scrolling settles. A single photo renders as a plain tile.
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { takePhotoMorph } from "@/lib/photo-morph";
 
 const tile =
   "spec-hero-img relative mx-auto aspect-square w-full max-w-[280px] overflow-hidden rounded-[1.25rem] bg-offwhite lg:max-w-[360px]";
 const photo = "object-contain p-8 mix-blend-multiply";
 const sizes = "(min-width: 1024px) 360px, 280px";
 
-export default function FichaGallery({ images, alt, name }: { images: string[]; alt: string; name: string }) {
+export default function FichaGallery({ id, images, alt, name }: { id: string; images: string[]; alt: string; name: string }) {
+  const tileRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const widthRef = useRef(0); // slide width, cached by ResizeObserver (no layout reads while scrolling)
   const pendingRef = useRef<number | null>(null); // slide a button is scrolling to
@@ -20,6 +22,12 @@ export default function FichaGallery({ images, alt, name }: { images: string[]; 
   const [current, setCurrent] = useState(0);
   const [status, setStatus] = useState("");
   const count = images.length;
+
+  // Arriving from a product card: this tile is where its photo lands (lib/photo-morph.ts).
+  // A layout effect runs before the browser snapshots the new page.
+  useLayoutEffect(() => {
+    if (tileRef.current) takePhotoMorph(tileRef.current, id);
+  }, [id]);
 
   useEffect(() => {
     const track = trackRef.current;
@@ -70,7 +78,7 @@ export default function FichaGallery({ images, alt, name }: { images: string[]; 
 
   if (count < 2) {
     return (
-      <div className={tile}>
+      <div ref={tileRef} className={tile}>
         <Image src={images[0]} alt={alt} fill priority sizes={sizes} className={photo} />
       </div>
     );
@@ -89,7 +97,7 @@ export default function FichaGallery({ images, alt, name }: { images: string[]; 
   };
 
   return (
-    <section aria-roledescription="carrusel" aria-label={`Fotos de ${name}`} className={tile}>
+    <section ref={tileRef} aria-roledescription="carrusel" aria-label={`Fotos de ${name}`} className={tile}>
       {/* Before the track in DOM order; the wrapper lets swipes through between the buttons. */}
       <div className="pointer-events-none absolute inset-x-3 top-1/2 z-10 flex -translate-y-1/2 justify-between">
         {(

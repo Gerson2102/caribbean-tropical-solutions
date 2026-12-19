@@ -112,7 +112,7 @@ export default function FichaTecnica({
             <p className="mt-5 max-w-xl text-base leading-relaxed text-offwhite/75 md:text-lg">{ficha.description}</p>
             {sizes.length > 0 && <SizeChips sizes={sizes} />}
           </div>
-          <FichaGallery images={productImages(product)} alt={product.altText} name={product.name} />
+          <FichaGallery id={product.id} images={productImages(product)} alt={product.altText} name={product.name} />
         </div>
       </section>
 

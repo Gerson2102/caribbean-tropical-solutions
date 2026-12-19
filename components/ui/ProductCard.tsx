@@ -1,16 +1,17 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { fichaHref, productImages, type Product } from "@/lib/constants";
 import { toggleItem, useIsInQuote } from "@/lib/quote-store";
+import { markPhotoMorph } from "@/lib/photo-morph";
 import { ArrowRightIcon, CheckIcon, PlusIcon } from "@/components/ui/Icons";
 
-function PhotoLink({ href, children }: { href?: string; children: React.ReactNode }) {
+function PhotoLink({ href, onClick, children }: { href?: string; onClick: (e: MouseEvent) => void; children: ReactNode }) {
   if (!href) return <div className="absolute inset-0">{children}</div>;
   return (
-    <Link href={href} tabIndex={-1} aria-hidden="true" className="absolute inset-0">
+    <Link href={href} onClick={onClick} tabIndex={-1} aria-hidden="true" className="absolute inset-0">
       {children}
     </Link>
   );
@@ -20,6 +21,9 @@ export default function ProductCard({ product }: { product: Product }) {
   const inQuote = useIsInQuote(product.id);
 
   const images = productImages(product);
+  // Any link to the ficha makes this photo fly into the ficha header (lib/photo-morph.ts).
+  const tileRef = useRef<HTMLDivElement>(null);
+  const morph = (e: MouseEvent) => markPhotoMorph(e, tileRef.current, product.id);
   const hasGallery = images.length > 1;
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -45,13 +49,14 @@ export default function ProductCard({ product }: { product: Product }) {
     <article className="group">
       {/* Image tile: the tile is the card. Hover only zooms inside it, so nothing leaves the rail. */}
       <div
+        ref={tileRef}
         className={`relative aspect-square overflow-hidden rounded-[1.25rem] bg-offwhite ${
           product.featured ? "ring-2 ring-accent/50" : ""
         }`}
       >
         {/* The photo opens the ficha técnica (when it has one); the arrows and dots browse the gallery.
             Out of the tab order: the name and "Ficha técnica" links already reach the same page. */}
-        <PhotoLink href={product.fichaSlug ? fichaHref(product) : undefined}>
+        <PhotoLink href={product.fichaSlug ? fichaHref(product) : undefined} onClick={morph}>
           {images.map((src, i) => (
             <Image
               key={src}
@@ -136,7 +141,7 @@ export default function ProductCard({ product }: { product: Product }) {
 
       <h4 className="mt-4 line-clamp-2 font-display text-[15px] font-semibold leading-snug tracking-[-0.01em] text-offwhite">
         {product.fichaSlug ? (
-          <Link href={fichaHref(product)} className="rounded transition-colors duration-200 hover:text-accent active:opacity-80 focus-ring-accent">
+          <Link href={fichaHref(product)} onClick={morph} className="rounded transition-colors duration-200 hover:text-accent active:opacity-80 focus-ring-accent">
             {product.name}
           </Link>
         ) : (
@@ -148,6 +153,7 @@ export default function ProductCard({ product }: { product: Product }) {
       {product.fichaSlug && (
         <Link
           href={fichaHref(product)}
+          onClick={morph}
           className="group/ficha mt-1 inline-flex h-11 items-center gap-1.5 rounded text-[13px] font-semibold text-accent transition-colors duration-200 hover:text-accent-light active:opacity-80 focus-ring-accent"
         >
           Ficha técnica

@@ -378,7 +378,21 @@ html {
 }
 
 ::view-transition-group(site-nav) {
+  z-index: 2;
+}
+
+/* The product photo flying from its card into the ficha header (lib/photo-morph.ts).
+   The move spans the whole page change; the card and header pictures swap early, so the
+   header's own photo flies most of the way. Above the fading pages, under the navbar. */
+::view-transition-group(product-photo) {
+  animation-duration: 460ms;
+  animation-timing-function: var(--ease-out-expo);
   z-index: 1;
+}
+
+::view-transition-old(product-photo),
+::view-transition-new(product-photo) {
+  animation-duration: 200ms;
 }
 
 /* Chrome leaves backdrop-filter elements (sticky ficha bar, phone bottom bar) out of the
