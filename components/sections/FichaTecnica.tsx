@@ -1,9 +1,9 @@
 import type { CSSProperties } from "react";
-import Image from "next/image";
 import Link from "next/link";
-import { CATEGORY_PAGES, type Category, type Product } from "@/lib/constants";
+import { CATEGORY_PAGES, productImages, type Category, type Product } from "@/lib/constants";
 import { highlights, normalizeTerm, presentaciones, specGroups, type Ficha } from "@/lib/fichas";
 import FichaDrawing from "@/components/ui/FichaDrawings";
+import FichaGallery from "@/components/ui/FichaGallery";
 import ProductCarousel from "@/components/ui/ProductCarousel";
 import { FichaProvider, MobileBar, QuoteButton, SizeChips, StickyBar, WhatsAppButton } from "@/components/ui/FichaClient";
 
@@ -112,16 +112,7 @@ export default function FichaTecnica({
             <p className="mt-5 max-w-xl text-base leading-relaxed text-offwhite/75 md:text-lg">{ficha.description}</p>
             {sizes.length > 0 && <SizeChips sizes={sizes} />}
           </div>
-          <div className="spec-hero-img relative mx-auto aspect-square w-full max-w-[280px] overflow-hidden rounded-[1.25rem] bg-offwhite lg:max-w-[360px]">
-            <Image
-              src={product.image}
-              alt={product.altText}
-              fill
-              priority
-              sizes="(min-width: 1024px) 360px, 280px"
-              className="object-contain p-8 mix-blend-multiply"
-            />
-          </div>
+          <FichaGallery images={productImages(product)} alt={product.altText} name={product.name} />
         </div>
       </section>
 

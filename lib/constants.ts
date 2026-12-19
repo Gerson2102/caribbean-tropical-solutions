@@ -159,6 +159,12 @@ export const PRODUCTS: Product[] = productsData as Product[];
 
 export const fichaHref = (p: Product) => `/productos/${p.category}/${p.fichaSlug}`;
 
+/** Gallery = main image first, then any additional images (deduped). Works for both legacy
+ *  data (where `images` already includes the main) and CMS entries (where "Imágenes adicionales"
+ *  holds only the extras). */
+export const productImages = (p: Product) =>
+  p.images && p.images.length > 0 ? [p.image, ...p.images.filter((src) => src !== p.image)] : [p.image];
+
 // === SUBCATEGORY HELPERS ===
 export function groupProductsBySubcategory(
   products: Product[],

@@ -3,7 +3,7 @@
 import { useCallback, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { fichaHref, type Product } from "@/lib/constants";
+import { fichaHref, productImages, type Product } from "@/lib/constants";
 import { toggleItem, useIsInQuote } from "@/lib/quote-store";
 import { ArrowRightIcon, CheckIcon, PlusIcon } from "@/components/ui/Icons";
 
@@ -19,13 +19,7 @@ function PhotoLink({ href, children }: { href?: string; children: React.ReactNod
 export default function ProductCard({ product }: { product: Product }) {
   const inQuote = useIsInQuote(product.id);
 
-  // Gallery = main image first, then any additional images (deduped). Works for
-  // both legacy data (where `images` already includes the main) and CMS entries
-  // (where "Imágenes adicionales" holds only the extras).
-  const images =
-    product.images && product.images.length > 0
-      ? [product.image, ...product.images.filter((src) => src !== product.image)]
-      : [product.image];
+  const images = productImages(product);
   const hasGallery = images.length > 1;
   const [activeIndex, setActiveIndex] = useState(0);
 
