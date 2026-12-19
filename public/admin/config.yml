@@ -425,7 +425,7 @@ collections:
 
   - name: lineas
     label: Páginas de líneas de productos
-    description: "Textos de cada página de línea (/productos/...). El título y la descripción son los que muestra Google."
+    description: "Textos de cada página de línea (/productos/...). El título y la descripción son los que muestra Google. La página de una línea se publica sola cuando la línea tiene al menos un producto."
     files:
       - name: limpieza
         label: Limpieza y Desinfección
@@ -438,6 +438,8 @@ collections:
           - name: brands
             label: Marcas
             widget: list
+            required: false
+            hint: "Solo marcas que la línea tiene de verdad. Si queda vacío, la página no muestra marcas."
             field: { name: brand, label: Marca, widget: string }
           - { name: quoteMessage, label: "Mensaje de WhatsApp precargado", widget: string }
           - name: faqs
@@ -451,6 +453,14 @@ collections:
       - name: salud-ocupacional
         label: EPP y Salud Ocupacional
         file: content/lineas/salud-ocupacional.json
+        fields: *line_fields
+      - name: mantenimiento
+        label: Mantenimiento
+        file: content/lineas/mantenimiento.json
+        fields: *line_fields
+      - name: oficina
+        label: "Oficina (se publica cuando tenga su primer producto)"
+        file: content/lineas/oficina.json
         fields: *line_fields
 
   - name: glosario

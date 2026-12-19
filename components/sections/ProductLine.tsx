@@ -90,14 +90,18 @@ export default function ProductLine({ category, page }: { category: Category; pa
             <p className="mt-5 max-w-md text-base leading-relaxed text-charcoal-light lg:text-lg">
               Cotizamos cada pedido según el producto y la cantidad, y te asesoramos para elegir lo correcto.
             </p>
-            <p className="mt-8 font-display text-sm font-bold text-charcoal-deep">Marcas</p>
-            <ul className="mt-3 flex flex-wrap gap-2">
-              {page.brands.map((brand) => (
-                <li key={brand} className="rounded-full bg-primary/10 px-4 py-1.5 font-display text-sm font-semibold text-primary-dark">
-                  {brand}
-                </li>
-              ))}
-            </ul>
+            {page.brands.length > 0 && (
+              <>
+                <p className="mt-8 font-display text-sm font-bold text-charcoal-deep">Marcas</p>
+                <ul className="mt-3 flex flex-wrap gap-2">
+                  {page.brands.map((brand) => (
+                    <li key={brand} className="rounded-full bg-primary/10 px-4 py-1.5 font-display text-sm font-semibold text-primary-dark">
+                      {brand}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
             {otherLines.length > 0 && (
               <>
                 <p className="mt-8 font-display text-sm font-bold text-charcoal-deep">También distribuimos</p>
