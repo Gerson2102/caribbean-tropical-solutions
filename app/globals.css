@@ -316,9 +316,8 @@ html {
    Page transitions (View Transitions API)
    Client navigations (next/link) go through React's <ViewTransition> around each
    page's <main> (PageTransition.tsx), which tags the old and new <main> .page-exit /
-   .page-enter. The navbar has its own name (site-nav), so it holds still. Old page
-   leaves fast, new page arrives on the site's ease-out-expo. Browsers without support
-   navigate instantly, as before; reduced motion keeps instant navigation too.
+   .page-enter. The navbar has its own name (site-nav), so it holds still. Browsers
+   without support navigate instantly, as before; so does reduced motion.
    Full page loads (navbar and footer /#section links from a subpage) use the
    cross-document rule below.
    ======================================== */
@@ -330,10 +329,10 @@ html {
   }
 }
 
-/* Fade through the brand dark: the old page is gone before the new one arrives, and
-   what shows between them is the site's deep green. On a client navigation that's the
-   live page under the snapshots (Chrome paints no background on ::view-transition), so
-   darken the body while a transition runs; every section paints its own background. */
+/* The old page dims toward the brand's deep green, not toward white. On a client
+   navigation what shows under the snapshots is the live page (Chrome paints no
+   background on ::view-transition), so darken the body while a transition runs;
+   every section paints its own background. */
 :root:active-view-transition body {
   background-color: var(--color-deep-green);
 }
@@ -346,23 +345,54 @@ html {
   opacity: 0;
 }
 
+/* Every page change, slow in and slow out: the new page is uncovered from the bottom of
+   the screen up, like a rising curtain, while the old one drifts up and dims. */
 :root:active-view-transition-type(page-load)::view-transition-old(root),
 ::view-transition-old(.page-exit) {
-  animation: page-out 140ms ease-in both;
+  animation: page-drift 1.2s var(--ease-hover) both;
 }
 
 :root:active-view-transition-type(page-load)::view-transition-new(root),
 ::view-transition-new(.page-enter) {
-  animation: page-in 360ms var(--ease-out-expo) 120ms both;
+  animation: page-curtain 1.2s var(--ease-hover) both;
 }
 
-@keyframes page-out {
+@keyframes page-drift {
   from { opacity: 1; }
-  to { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 0.2; transform: translateY(-6vh); }
 }
 
-@keyframes page-in {
-  from { opacity: 0; transform: translateY(12px); }
+/* The new <main> starts at the top of the screen, so a 100vh top inset hides all of it. */
+@keyframes page-curtain {
+  from { clip-path: inset(100vh 0 0 0); transform: translateY(4vh); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+/* Opening a product (data-vt-product, lib/photo-morph.ts): the ficha opens as a circle
+   growing from where the visitor clicked while the photo flies into its header. The circle
+   is just big enough to reach the farthest corner at the end (--vt-x/--vt-y/--vt-r, set by
+   PageTransition.tsx; the screen center for keyboard clicks). */
+:root {
+  --vt-x: 50vw;
+  --vt-y: 50vh;
+  --vt-r: 75vmax;
+}
+
+:root[data-vt-product]::view-transition-old(.page-exit) {
+  animation: page-dim 1.4s var(--ease-hover) both;
+}
+
+:root[data-vt-product]::view-transition-new(.page-enter) {
+  animation: page-circle 1.4s var(--ease-hover) both;
+}
+
+@keyframes page-dim {
+  to { opacity: 0.15; }
+}
+
+@keyframes page-circle {
+  from { clip-path: circle(0px at var(--vt-x) var(--vt-y)); }
+  to { clip-path: circle(var(--vt-r) at var(--vt-x) var(--vt-y)); }
 }
 
 /* The navbar holds still: its own snapshot layer, kept on top (a <main> that only exists
@@ -381,18 +411,19 @@ html {
   z-index: 2;
 }
 
-/* The product photo flying from its card into the ficha header (lib/photo-morph.ts).
-   The move spans the whole page change; the card and header pictures swap early, so the
-   header's own photo flies most of the way. Above the fading pages, under the navbar. */
+/* The product photo flying from its card into the ficha header (lib/photo-morph.ts),
+   on the page change's curve and landing just before the page finishes opening. The card
+   and header pictures swap early, so the header's own photo flies most of the way.
+   Above the changing pages, under the navbar. */
 ::view-transition-group(product-photo) {
-  animation-duration: 460ms;
-  animation-timing-function: var(--ease-out-expo);
+  animation-duration: 1.2s;
+  animation-timing-function: var(--ease-hover);
   z-index: 1;
 }
 
 ::view-transition-old(product-photo),
 ::view-transition-new(product-photo) {
-  animation-duration: 200ms;
+  animation-duration: 0.45s;
 }
 
 /* Chrome leaves backdrop-filter elements (sticky ficha bar, phone bottom bar) out of the

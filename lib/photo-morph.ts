@@ -1,7 +1,8 @@
 // The product photo "flies" from the clicked card into the ficha header: for that one
-// navigation both share a view-transition-name (styled in globals.css). Names are set on
-// click, never ahead of time, because a name may exist only once per page and the home
-// catalog briefly shows two copies of a card while switching tabs.
+// navigation both share a view-transition-name, and <html data-vt-product> switches the
+// page change to the circle reveal (both styled in globals.css). Names are set on click,
+// never ahead of time, because a name may exist only once per page and the home catalog
+// briefly shows two copies of a card while switching tabs.
 
 import type { MouseEvent } from "react";
 
@@ -25,6 +26,7 @@ export function markPhotoMorph(e: MouseEvent, tile: HTMLElement | null, productI
   document.querySelectorAll<HTMLElement>("[data-photo-morph]").forEach(unname);
   name(tile);
   pending = productId;
+  document.documentElement.dataset.vtProduct = ""; // PageTransition.tsx clears it on the next click
 }
 
 /** From the ficha header's layout effect, inside the transition: takes the name if its card was just clicked. */
