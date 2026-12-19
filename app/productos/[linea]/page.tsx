@@ -5,6 +5,7 @@ import FloatingWhatsApp from "@/components/layout/FloatingWhatsApp";
 import QuoteDrawer from "@/components/layout/QuoteDrawer";
 import Footer from "@/components/layout/Footer";
 import SkipLink from "@/components/layout/SkipLink";
+import PageTransition from "@/components/layout/PageTransition";
 import ProductLine from "@/components/sections/ProductLine";
 import FAQ from "@/components/sections/FAQ";
 import Contact from "@/components/sections/Contact";
@@ -60,11 +61,13 @@ export default async function ProductLinePage({ params }: Props) {
       <Navbar />
       <FloatingWhatsApp />
       <QuoteDrawer />
-      <main id="main-content">
-        <ProductLine category={line.category} page={line.page} />
-        <FAQ faqs={line.page.faqs} intro={`Lo que más nos consultan sobre ${line.category.name.toLowerCase()}.`} />
-        <Contact />
-      </main>
+      <PageTransition>
+        <main id="main-content">
+          <ProductLine category={line.category} page={line.page} />
+          <FAQ faqs={line.page.faqs} intro={`Lo que más nos consultan sobre ${line.category.name.toLowerCase()}.`} />
+          <Contact />
+        </main>
+      </PageTransition>
       <Footer />
     </>
   );

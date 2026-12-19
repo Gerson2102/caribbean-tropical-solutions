@@ -9,6 +9,8 @@ buildProducts();
 const nextConfig: NextConfig = {
   experimental: {
     optimizePackageImports: ["framer-motion"],
+    // Lets React's <ViewTransition> (components/layout/PageTransition.tsx) animate client navigations.
+    viewTransition: true,
   },
   images: {
     formats: ["image/avif", "image/webp"],

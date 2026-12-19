@@ -313,6 +313,227 @@ html {
 }
 
 /* ========================================
+   Page transitions (View Transitions API)
+   Client navigations (next/link) go through React's <ViewTransition> around each
+   page's <main> (PageTransition.tsx), which tags the old and new <main> .page-exit /
+   .page-enter. The navbar has its own name (site-nav), so it holds still. Browsers
+   without support navigate instantly, as before; so does reduced motion.
+   Full page loads (navbar and footer /#section links from a subpage) use the
+   cross-document rule below.
+   ======================================== */
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+    types: page-load;
+  }
+}
+
+/* The old page dims toward the brand's deep green, not toward white. On a client
+   navigation what shows under the snapshots is the live page (Chrome paints no
+   background on ::view-transition), so darken the body while a transition runs;
+   every section paints its own background. */
+:root:active-view-transition body {
+  background-color: var(--color-deep-green);
+}
+
+/* On a client navigation <main> carries the page, and the root snapshot left behind is
+   mostly the light page background, which washed the fade out to grey: leave it out.
+   Full page loads (type page-load) override this, since there the root is the whole page. */
+::view-transition-old(root) {
+  animation: none;
+  opacity: 0;
+}
+
+/* Every page change, slow in and slow out: the new page is uncovered from the bottom of
+   the screen up, like a rising curtain, while the old one drifts up and dims. */
+:root:active-view-transition-type(page-load)::view-transition-old(root),
+::view-transition-old(.page-exit) {
+  animation: page-drift 1.2s var(--ease-hover) both;
+}
+
+:root:active-view-transition-type(page-load)::view-transition-new(root),
+::view-transition-new(.page-enter) {
+  animation: page-curtain 1.2s var(--ease-hover) both;
+}
+
+@keyframes page-drift {
+  from { opacity: 1; }
+  to { opacity: 0.2; transform: translateY(-6vh); }
+}
+
+/* The new <main> starts at the top of the screen, so a 100vh top inset hides all of it. */
+@keyframes page-curtain {
+  from { clip-path: inset(100vh 0 0 0); transform: translateY(4vh); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+/* Opening a product (data-vt-product, lib/photo-morph.ts): the ficha opens as a circle
+   growing from where the visitor clicked while the photo flies into its header. The circle
+   is just big enough to reach the farthest corner at the end (--vt-x/--vt-y/--vt-r, set by
+   PageTransition.tsx; the screen center for keyboard clicks). */
+:root {
+  --vt-x: 50vw;
+  --vt-y: 50vh;
+  --vt-r: 75vmax;
+}
+
+:root[data-vt-product]::view-transition-old(.page-exit) {
+  animation: page-dim 1.4s var(--ease-hover) both;
+}
+
+:root[data-vt-product]::view-transition-new(.page-enter) {
+  animation: page-circle 1.4s var(--ease-hover) both;
+}
+
+@keyframes page-dim {
+  to { opacity: 0.15; }
+}
+
+@keyframes page-circle {
+  from { clip-path: circle(0px at var(--vt-x) var(--vt-y)); }
+  to { clip-path: circle(var(--vt-r) at var(--vt-x) var(--vt-y)); }
+}
+
+/* The navbar holds still: its own snapshot layer, kept on top (a <main> that only exists
+   in the new page would otherwise stack above it), and opaque while a transition runs.
+   Its blur is off then, and on a /#section load it first paints transparent over a light
+   section, which would fade in as a cream bar. */
+.site-nav {
+  view-transition-name: site-nav;
+}
+
+:root:active-view-transition .site-nav {
+  background-color: var(--color-deep-green);
+}
+
+::view-transition-group(site-nav) {
+  z-index: 2;
+}
+
+/* The product photo flying from its card into the ficha header (lib/photo-morph.ts),
+   on the page change's curve and landing just before the page finishes opening. The card
+   and header pictures swap early, so the header's own photo flies most of the way.
+   Above the changing pages, under the navbar. */
+::view-transition-group(product-photo) {
+  animation-duration: 1.2s;
+  animation-timing-function: var(--ease-hover);
+  z-index: 1;
+}
+
+::view-transition-old(product-photo),
+::view-transition-new(product-photo) {
+  animation-duration: 0.45s;
+}
+
+/* Chrome leaves backdrop-filter elements (sticky ficha bar, phone bottom bar) out of the
+   page snapshot, so they popped in when the transition ended. No blur while one runs;
+   the page shows snapshots then anyway, so the swap isn't visible. */
+:root:active-view-transition * {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* ========================================
+   Fichas técnicas: scroll-driven reveals
+   Everything is visible by default. The hidden start states exist only where
+   scroll-driven animations are supported and motion is welcome, so nothing is
+   ever stuck invisible. No scroll-jacking: animations follow the scroll.
+   ======================================== */
+
+.spec-marker {
+  transform: translateX(var(--x));
+}
+
+.spec-progress {
+  display: none;
+}
+
+/* Glossary popover: centered card (the UA default), dimmed backdrop. */
+.spec-popover::backdrop {
+  background: rgb(15 31 15 / 0.35);
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .spec-reveal,
+    .spec-pop {
+      animation: spec-rise var(--ease-out-expo) both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
+
+    .spec-highlight {
+      animation: spec-rise var(--ease-out-expo) both;
+      animation-timeline: view();
+      animation-range: entry calc(var(--i) * 8%) entry calc(40% + var(--i) * 8%);
+    }
+
+    /* Line drawings stroke in, then their values fade up. */
+    .spec-draw {
+      view-timeline: --spec-draw;
+    }
+    .spec-draw [pathLength] {
+      stroke-dasharray: 1;
+      animation: spec-draw linear both;
+      animation-timeline: --spec-draw;
+      animation-range: entry 10% cover 35%;
+    }
+    .spec-draw text {
+      animation: spec-fade linear both;
+      animation-timeline: --spec-draw;
+      animation-range: cover 25% cover 40%;
+    }
+    .spec-marker {
+      animation: spec-marker var(--ease-out-expo) both;
+      animation-timeline: --spec-draw;
+      animation-range: entry 20% cover 45%;
+    }
+    .spec-grow {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: spec-grow var(--ease-out-expo) both;
+      animation-timeline: --spec-draw;
+      animation-range: entry 20% cover 45%;
+    }
+
+    /* The bar's line fills while reading through the specs block. */
+    .spec-specs {
+      view-timeline: --spec-specs;
+    }
+    .spec-progress {
+      display: block;
+      transform-origin: left;
+      animation: spec-progress linear both;
+      animation-timeline: --spec-specs;
+      animation-range: contain 0% contain 100%;
+    }
+
+    .spec-hero-img {
+      animation: spec-shrink linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+  }
+}
+
+@keyframes spec-rise { from { opacity: 0; transform: translateY(16px); } }
+@keyframes spec-fade { from { opacity: 0; } }
+@keyframes spec-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes spec-marker { from { transform: translateX(0); } }
+@keyframes spec-grow { from { transform: scaleX(0); } }
+@keyframes spec-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes spec-shrink { to { transform: scale(0.92); opacity: 0.75; } }
+
+/* ========================================
    Reduced Motion
    ======================================== */
 

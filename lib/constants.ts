@@ -9,6 +9,8 @@ import siteSettings from "../content/settings.json";
 import faqData from "../content/faq.json";
 import limpiezaLine from "../content/lineas/limpieza.json";
 import saludLine from "../content/lineas/salud-ocupacional.json";
+import mantenimientoLine from "../content/lineas/mantenimiento.json";
+import oficinaLine from "../content/lineas/oficina.json";
 
 // === CONTACT ===
 export const WHATSAPP_NUMBER = siteSettings.whatsappNumber;
@@ -152,9 +154,18 @@ export interface Product {
   price?: string;
   featured?: boolean;
   order?: number;
+  fichaSlug?: string; // set by scripts/build-products.mjs once the product's ficha técnica can go live
 }
 
 export const PRODUCTS: Product[] = productsData as Product[];
+
+export const fichaHref = (p: Product) => `/productos/${p.category}/${p.fichaSlug}`;
+
+/** Gallery = main image first, then any additional images (deduped). Works for both legacy
+ *  data (where `images` already includes the main) and CMS entries (where "Imágenes adicionales"
+ *  holds only the extras). */
+export const productImages = (p: Product) =>
+  p.images && p.images.length > 0 ? [p.image, ...p.images.filter((src) => src !== p.image)] : [p.image];
 
 // === SUBCATEGORY HELPERS ===
 export function groupProductsBySubcategory(
@@ -201,10 +212,11 @@ const fillFaqs = (faqs: Faq[]) => faqs.map((f) => ({ question: f.question, answe
 
 export const FAQS: Faq[] = fillFaqs(faqData.items);
 
-// A line gets its own page (/productos/[slug]) only once it has real content to
-// carry it. To add Mantenimiento or Oficina: create content/lineas/<slug>.json,
-// import it above, add it below and to public/admin/config.yml.
-// Product types come from SUBCATEGORY_ORDER and products from the CMS catalog.
+// Every line has its page text in content/lineas/<slug>.json (edited in the CMS). Its
+// page (/productos/[slug]) goes live once the line has at least one product, and with
+// it the links to it (home category card, other line pages, ficha breadcrumbs, sitemap).
+// Until then those links point to the home catalog. Product types come from
+// SUBCATEGORY_ORDER and products from the CMS catalog.
 export interface CategoryPage {
   title: string; // before " | Caribbean Tropical"; full title ≤ 60 chars
   description: string; // ≤ 155 chars
@@ -217,10 +229,18 @@ export interface CategoryPage {
 
 const linePage = (page: CategoryPage): CategoryPage => ({ ...page, intro: fillFacts(page.intro), faqs: fillFaqs(page.faqs) });
 
-export const CATEGORY_PAGES: Partial<Record<CategorySlug, CategoryPage>> = {
-  limpieza: linePage(limpiezaLine),
-  "salud-ocupacional": linePage(saludLine),
+const LINE_PAGES: Record<CategorySlug, CategoryPage> = {
+  limpieza: limpiezaLine,
+  "salud-ocupacional": saludLine,
+  mantenimiento: mantenimientoLine,
+  oficina: oficinaLine,
 };
+
+export const CATEGORY_PAGES: Partial<Record<CategorySlug, CategoryPage>> = Object.fromEntries(
+  (Object.entries(LINE_PAGES) as [CategorySlug, CategoryPage][])
+    .filter(([slug]) => PRODUCTS.some((p) => p.category === slug))
+    .map(([slug, page]) => [slug, linePage(page)])
+);
 
 // === VALUE PROPOSITIONS ===
 export interface ValueProp {

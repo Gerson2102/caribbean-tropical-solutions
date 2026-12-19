@@ -5,6 +5,7 @@ import FloatingWhatsApp from "@/components/layout/FloatingWhatsApp";
 import QuoteDrawer from "@/components/layout/QuoteDrawer";
 import Footer from "@/components/layout/Footer";
 import SkipLink from "@/components/layout/SkipLink";
+import PageTransition from "@/components/layout/PageTransition";
 
 // Above fold — static
 import Hero from "@/components/sections/Hero";
@@ -26,16 +27,18 @@ export default function Home() {
       <Navbar />
       <FloatingWhatsApp />
       <QuoteDrawer />
-      <main id="main-content">
-        <Hero />
-        <BrandMarquee />
-        <ProductCategories />
-        <FeaturedProducts />
-        <WhyCaribbean />
-        <HowToBuy />
-        <FAQ />
-        <Contact />
-      </main>
+      <PageTransition>
+        <main id="main-content">
+          <Hero />
+          <BrandMarquee />
+          <ProductCategories />
+          <FeaturedProducts />
+          <WhyCaribbean />
+          <HowToBuy />
+          <FAQ />
+          <Contact />
+        </main>
+      </PageTransition>
       <Footer />
     </>
   );
