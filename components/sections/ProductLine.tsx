@@ -58,7 +58,7 @@ export default function ProductLine({ category, page }: { category: Category; pa
                 </li>
               </ol>
             </nav>
-            <h1 className="mt-6 font-display text-[clamp(2.25rem,4.5vw,3.25rem)] font-extrabold leading-[1.05] tracking-[-0.04em] text-offwhite">
+            <h1 id="page-title" className="mt-6 font-display text-[clamp(2.25rem,4.5vw,3.25rem)] font-extrabold leading-[1.05] tracking-[-0.04em] text-offwhite">
               {page.heading}
             </h1>
             <p className="mt-6 max-w-xl text-base leading-relaxed text-offwhite/75 md:text-lg">{page.intro}</p>

@@ -512,7 +512,7 @@ export default function Hero() {
           </div>
 
           {/* Headline */}
-          <h1 className="text-hero font-display font-extrabold leading-[1.05] tracking-[-0.04em] text-offwhite">
+          <h1 id="page-title" className="text-hero font-display font-extrabold leading-[1.05] tracking-[-0.04em] text-offwhite">
             {titleWords.map((word, i) => (
               <span key={i}>
                 <span className="hero-title-word inline-block mr-[0.25em]">

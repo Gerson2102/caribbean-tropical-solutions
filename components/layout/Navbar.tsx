@@ -97,7 +97,8 @@ export default function Navbar() {
   return (
     <>
       <nav
-        className={`fixed top-0 left-0 z-50 w-full transition-colors duration-300 ${
+        // site-nav (globals.css): the bar stays put while the page under it changes.
+        className={`site-nav fixed top-0 left-0 z-50 w-full transition-colors duration-300 ${
           scrolled
             ? "bg-deep-green/95 backdrop-blur-xl"
             : "bg-transparent"

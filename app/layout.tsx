@@ -72,6 +72,10 @@ export default function RootLayout({
   return (
     <html lang="es" className={`${sora.variable} ${dmSans.variable}`} style={{ colorScheme: "dark" }}>
       <body className="antialiased">
+        {/* React hoists this into <head>. A cross-document page transition waits until the
+            page's h1 (#page-title, near the top of every page) is parsed, so it never fades
+            into a half-loaded page on a slow connection. */}
+        <link rel="expect" href="#page-title" blocking="render" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

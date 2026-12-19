@@ -6,6 +6,7 @@ import Navbar from "@/components/layout/Navbar";
 import QuoteDrawer from "@/components/layout/QuoteDrawer";
 import Footer from "@/components/layout/Footer";
 import SkipLink from "@/components/layout/SkipLink";
+import PageTransition from "@/components/layout/PageTransition";
 import FichaTecnica, { type FichaDocument } from "@/components/sections/FichaTecnica";
 import { CATEGORIES, CATEGORY_PAGES, PRODUCTS, fichaHref } from "@/lib/constants";
 import { DOC_TYPES, formatNumber, highlights, normalizeTerm, specGroups, type Ficha, type SpecRow } from "@/lib/fichas";
@@ -139,17 +140,19 @@ export default async function FichaPage({ params }: Props) {
       <SkipLink />
       <Navbar />
       <QuoteDrawer />
-      <main id="main-content">
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-        <FichaTecnica
-          product={product}
-          category={category}
-          ficha={ficha}
-          glossary={GLOSSARY}
-          documents={fichaDocuments(ficha)}
-          related={related}
-        />
-      </main>
+      <PageTransition>
+        <main id="main-content">
+          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+          <FichaTecnica
+            product={product}
+            category={category}
+            ficha={ficha}
+            glossary={GLOSSARY}
+            documents={fichaDocuments(ficha)}
+            related={related}
+          />
+        </main>
+      </PageTransition>
       <Footer />
     </>
   );

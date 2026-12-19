@@ -29,6 +29,7 @@ Postinstall scripts are gated for security. Only packages listed under `allowBui
 - **Animation values:** Framer Motion `useMotionValue`/`useSpring` (no React re-render) or refs — not `useState`
 - **`prefers-reduced-motion`:** always check via `prefersReducedMotion()` before starting animations
 - **Global listeners:** attach only when needed (e.g. mousemove only while hovered) and pass `{ passive: true }` for scroll/touch/mousemove
+- **Page transitions:** React `<ViewTransition>` around each page's `<main>` (`PageTransition.tsx`, `experimental.viewTransition`) for client navigations, plus the cross-document `@view-transition` rule in `globals.css` for full page loads. Don't add a root `app/loading.tsx`: its fallback makes React animate every page's first reveal, which swallows `/#section` jumps. `next dev` strips the view-transition CSS, so check transitions with `pnpm build && pnpm start`
 - **RSC boundary:** sections are `"use client"`; `app/page.tsx` and `layout.tsx` stay Server Components. JSON-LD uses inline `<script type="application/ld+json">` (not `next/script`).
 
 ## SEO Constraints
